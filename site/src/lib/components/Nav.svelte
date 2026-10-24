@@ -13,6 +13,7 @@
 
 	const links = [
 		{ href: resolve('/cetasikas'), label: 'Factors' },
+		{ href: resolve('/find'), label: 'Find a citta' },
 		{ href: resolve('/combinations'), label: 'Combinations' },
 		{ href: resolve('/confused'), label: 'Mix-ups' },
 		{ href: resolve('/pronounce'), label: 'Pronounce' },
