@@ -3,15 +3,12 @@
 
 	type Props = { shown: string | null; factorId: string | null; onshow: (rule: Rule, factorId: string) => void };
 	let { shown, factorId, onshow }: Props = $props();
-	const enforced = rules.filter((r) => r.acts);
-	const encoded = rules.filter((r) => !r.acts);
 </script>
 
 <section class="rules" aria-labelledby="rules-title">
 	<h2 id="rules-title">The rules</h2>
 	<p class="intro">
-		The build toggles enforce {enforced.length} of these {rules.length}. The other {encoded.length} are already written
-		into the citta data, so a citta that breaks them never offers the factors together.
+		These {rules.length} rules decide which factors can share a moment. Show one to find its factors on the wheel.
 	</p>
 	<ul class="cards">
 		{#each rules as rule (rule.id)}
@@ -20,8 +17,7 @@
 				<p class="quote">“{rule.quote}”</p>
 				<p class="scope">{rule.scope}</p>
 				<p class="foot">
-					<span class="tag">{rule.acts ? 'Enforced by the toggles' : 'Encoded in the data'}</span>
-					<cite>{rule.source}</cite>
+					<cite>{rule.source.replace(/^(\w+)\.md — /, "From the $1 sheet: ")}</cite>
 				</p>
 				<p class="show">
 					{#each rule.factors as id (id)}
@@ -82,9 +78,6 @@
 		gap: 0.2rem 0.7rem;
 		font-size: 0.78rem;
 		color: var(--muted);
-	}
-	.tag {
-		font-weight: 600;
 	}
 	cite {
 		font-style: normal;

@@ -8,25 +8,25 @@ export const groupMeta: Record<
 		label: 'In every moment',
 		count: 7,
 		blurb:
-			'Seven factors with no exception. The sampayoga sheet says remove any one of them and there is no knowing left.'
+			'The seven universals, with no exception. Remove any one of them and there is no knowing left.'
 	},
 	occasional: {
 		label: 'In some moments',
 		count: 6,
 		blurb:
-			'Six factors whose absence is information. Each one drops out for a reason in its own nature.'
+			'The six occasionals. They can join wholesome and unwholesome moments alike, and bare seeing or hearing has none of them.'
 	},
 	unwholesome: {
 		label: 'Unwholesome',
 		count: 14,
 		blurb:
-			'Fourteen factors. Four of them — delusion, shamelessness, moral fearlessness, and restlessness — are in all twelve unwholesome cittas.'
+			'Four are in every unwholesome moment. The other ten depend on which kind it is.'
 	},
 	beautiful: {
 		label: 'Beautiful',
 		count: 25,
 		blurb:
-			'Twenty-five factors. Nineteen of them are in every beautiful citta, which is why a beautiful moment always includes mindfulness.'
+			'Nineteen are in every beautiful moment, mindfulness among them. The other six come and go.'
 	}
 };
 

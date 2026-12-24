@@ -2,14 +2,16 @@
 	import { resolve } from '$app/paths';
 	import Pronounce from '#lib/components/Pronounce.svelte';
 	import { confusionsFor } from '#lib/confusions';
-	import { neighbors, positionInGroup } from '#lib/cetasikas';
+	import FactorTiles from '#lib/components/FactorTiles.svelte';
+	import { neighbors } from '#lib/cetasikas';
 	import { groupMeta, togetherMeta } from '#lib/labels';
+	import { presence, setOf } from '#lib/sets';
 
 	let { data } = $props();
 	const factor = $derived(data.factor);
 	const related = $derived(confusionsFor(factor.id));
 	const nearby = $derived(neighbors(factor.id));
-	const place = $derived(positionInGroup(factor));
+	const set = $derived(setOf(factor.id));
 </script>
 
 <svelte:head>
@@ -19,15 +21,22 @@
 
 <div class="wrap page factor-page">
 	<p class="crumbs">
-		<a href={resolve('/cetasikas')}>Cetasikas</a>
+		<a href={resolve('/cetasikas')}>The 52 factors</a>
 		<span aria-hidden="true">/</span>
 		<a href="{resolve('/cetasikas')}?group={factor.group}">{groupMeta[factor.group].label}</a>
 	</p>
 	<p class="pill" data-group={factor.group}>
-		{groupMeta[factor.group].label} · {place.index} of {place.total}
+		{presence(set)}{set.factors.length > 1 ? ` · one of ${set.title.replace(/^The/, 'the')}` : ''}
 	</p>
 	<h1 lang="pi">{factor.pali}</h1>
 	<p class="lede">{factor.gloss}</p>
+
+	<div class="excerpt">
+		{@html data.section.html}
+	</div>
+	<p class="caption">
+		From <a href="{resolve('/sheets/[slug]', { slug: 'cetasikas' })}#{data.section.id}">the cetasika sheet</a>.
+	</p>
 
 	{#key factor.id}
 		<Pronounce
@@ -65,15 +74,13 @@
 		<p class="caption">From the sampayoga sheet, on the eighty-nine-citta scheme unless the line says otherwise.</p>
 	</section>
 
-	<section class="sheet-excerpt">
-		<h2>From the cetasika sheet</h2>
-		<div class="excerpt">
-			{@html data.section.html}
-		</div>
-		<p>
-			<a href="{resolve('/sheets/[slug]', { slug: 'cetasikas' })}#{data.section.id}">Read this section in the full sheet</a>
-		</p>
-	</section>
+	{#if set.factors.length > 1}
+		<section>
+			<h2>{set.title}</h2>
+			<p>{set.note}</p>
+			<FactorTiles {set} current={factor.id} />
+		</section>
+	{/if}
 
 	{#if related.length > 0}
 		<section>

@@ -100,18 +100,6 @@ for (const t of terms) {
 if (process.env.BUGCHECK_VERBOSE) for (const l of sylls) console.log(...l);
 console.log('syllable join differences', sylls.length, process.env.BUGCHECK_VERBOSE ? '' : '(BUGCHECK_VERBOSE=1 to list)');
 
-// Home anchors
-const homeAnchors = [
-	['sampayoga.md', '2-ahetuka-citta-rootless'],
-	['sampayoga.md', '3-akusala-the-fourteen-unwholesome'],
-	['sampayoga.md', '4-sobhana-the-twenty-five-beautiful'],
-	['vithi.md', '8-votthapana-determining']
-];
-for (const [file, id] of homeAnchors) {
-	const { html } = renderMarkdown(readFileSync(`../${file}`, 'utf8'));
-	console.log('anchor', id, html.includes(`id="${id}"`));
-}
-
 console.log('counts', {
 	cetasikas: cetasikas.length,
 	confusions: confusions.length,
@@ -133,6 +121,28 @@ const fails = checkCombinations({
 	presetIds: combos.presetIds,
 	wheelArcs: combos.wheelArcs
 });
+
+// The sets the home and factor pages teach: "always" must mean fixed in every citta of the class.
+const { factorSets } = await import('./src/lib/sets.ts');
+/** @param {{ factors: string }} c @param {(typeof data.factorOrder)[number]} id */
+const at = (c, id) => c.factors[data.factorOrder.indexOf(id)];
+const every = [...data.cittas89, ...data.lokuttara121];
+const classOf = {
+	universal: every,
+	occasional: every,
+	unwholesome: every.filter((c) => c.jati === 'akusala'),
+	beautiful: every.filter((c) => c.jati !== 'akusala' && c.roots !== 'none')
+};
+for (const set of factorSets) {
+	for (const { group, ...factor } of set.factors) {
+		const id = /** @type {(typeof data.factorOrder)[number]} */ (factor.id);
+		if (group !== set.group) fails.push(`${id} is ${group}, but its set ${set.id} is ${set.group}`);
+		const fixed = classOf[set.group].every((c) => at(c, id) === 'F');
+		if (fixed !== set.always) fails.push(`${id}: set ${set.id} says always=${set.always}, the citta data says ${fixed}`);
+	}
+	const n = /^The (\d+) /.exec(set.title);
+	if (n && Number(n[1]) !== set.factors.length) fails.push(`set ${set.id} holds ${set.factors.length}, titled "${set.title}"`);
+}
 console.log('\n== combinations drift guard ==');
 if (fails.length) {
 	for (const f of fails) console.log('  DRIFT', f);
