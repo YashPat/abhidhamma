@@ -1279,11 +1279,3 @@ export function neighbors(id: string): { prev?: Cetasika; next?: Cetasika } {
 		next: index >= 0 ? cetasikas[index + 1] : undefined
 	};
 }
-
-export function positionInGroup(factor: Cetasika): { index: number; total: number } {
-	const inGroup = cetasikas.filter((item) => item.group === factor.group);
-	return {
-		index: inGroup.findIndex((item) => item.id === factor.id) + 1,
-		total: inGroup.length
-	};
-}

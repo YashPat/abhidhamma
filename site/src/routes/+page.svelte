@@ -1,141 +1,116 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { cetasikas } from '#lib/cetasikas';
+	import FactorTiles from '#lib/components/FactorTiles.svelte';
 	import { confusions, getConfusion } from '#lib/confusions';
+	import { factorSets, getSet } from '#lib/sets';
 
-	const universals = cetasikas.filter((factor) => factor.group === 'universal');
-	const featuredIds = [
-		'shame-and-fear',
-		'attention-perception-mindfulness',
-		'feeling-and-rapture',
-		'intention-wish-greed',
-		'neutral-and-equanimity',
-		'six-pairs'
+	const universals = getSet('universals');
+	const unwholesome = getSet('universal-unwholesome');
+	const beautiful = getSet('universal-beautiful');
+	const always = factorSets.filter((set) => set.always).reduce((n, set) => n + set.factors.length, 0);
+
+	// What each kind of moment is guaranteed to hold. The class counts (89, 12, 59, 10) are the sheets'.
+	const recipes = [
+		{ name: 'Bare seeing or hearing', sets: [universals], rest: 'Nothing else. No liking, no story yet.' },
+		{ name: 'An unwholesome moment', sets: [universals, unwholesome], rest: 'Then greed, hatred, or doubt may set its character.' },
+		{ name: 'A beautiful moment', sets: [universals, beautiful], rest: 'Then compassion, restraint, or wisdom may join.' }
 	];
-	const featured = featuredIds.map((id) => {
+
+	const featured = ['attention-perception-mindfulness', 'shame-and-fear', 'neutral-and-equanimity'].map((id) => {
 		const confusion = getConfusion(id);
 		if (!confusion) throw new Error(`Missing featured mix-up ${id}`);
 		return confusion;
 	});
-
-	const sheets = [
-		{
-			href: resolve('/sheets/[slug]', { slug: 'citta' }),
-			title: 'Citta',
-			question: 'What kind of mind-moment?',
-			text: '89 consciousnesses, or 121 if the eight supramundane ones are counted at each of the five jhānas.'
-		},
-		{
-			href: resolve('/sheets/[slug]', { slug: 'cetasikas' }),
-			title: 'Cetasika',
-			question: 'What is it made of?',
-			text: '52 factors. The study pages add pronunciation, a moment, and the lookalikes. The sheet page is the sheet.'
-		},
-		{
-			href: resolve('/sheets/[slug]', { slug: 'sampayoga' }),
-			title: 'Sampayoga',
-			question: 'What can share it?',
-			text: 'Which factors yoke together, and which never do. Most of the distinctions live here.'
-		},
-		{
-			href: resolve('/sheets/[slug]', { slug: 'vithi' }),
-			title: 'Vīthi',
-			question: 'When did it happen?',
-			text: 'The sequence. Kamma is made in the javanas. Their character is settled at determining.'
-		}
-	];
 </script>
 
 <svelte:head>
 	<title>Abhidhamma</title>
 	<meta
 		name="description"
-		content="A readable Theravāda Abhidhamma: the reference sheets, how to say each cetasika, and how to tell the lookalikes apart."
+		content="The 52 mental factors of Theravāda Abhidhamma, sorted by when they appear: the 7 universals, the 4 universal unwholesome, the 19 universal beautiful, and the rest."
 	/>
 </svelte:head>
 
 <div class="wrap page">
 	<section class="hero">
-		<p class="eyebrow">Theravāda Abhidhamma</p>
-		<h1>Learn the mind-moment by reading it, saying it, and telling the lookalikes apart.</h1>
+		<h1>What is a moment of mind made of?</h1>
 		<p class="lede">
-			Four reference sheets, shown as written. Fifty-two mental factors, each with a pronunciation and a
-			real moment. And the pairs that are easy to mix up, separated the way the sheets separate them.
+			The Abhidhamma splits experience into single moments of knowing, called <em lang="pi">cittas</em>. Each
+			one comes with a team of mental factors, called <em lang="pi">cetasikas</em>. There are 52 in all, and a
+			few rules decide which ones show up.
 		</p>
 		<div class="hero-actions">
-			<a class="button" href={resolve('/cetasikas')}>Start with the factors</a>
-			<a class="button button-quiet" href={resolve('/confused')}>I keep mixing them up</a>
+			<a class="button" href={resolve('/cetasikas')}>See all 52 factors</a>
+			<a class="button button-quiet" href={resolve('/find')}>Look at a moment I had</a>
 		</div>
 	</section>
 
-	<section class="panel">
-		<h2>One moment is one event</h2>
-		<p>
-			A citta never arises alone. The factors below are the minimum of a knowing. They arise together and
-			they cease together. Contact does not happen first.
+	<section aria-labelledby="recipes">
+		<h2 id="recipes">Start with what is always there</h2>
+		<p class="intro">
+			{always} of the 52 come in three fixed sets. Learn these and you know the core of any moment.
 		</p>
-		<ul class="assembly">
-			{#each universals as factor (factor.id)}
+		<ul class="recipes">
+			{#each recipes as recipe (recipe.name)}
 				<li>
-					<a href={resolve('/cetasikas/[slug]', { slug: factor.id })}>
-						<span lang="pi">{factor.pali}</span>
-						<span>{factor.gloss}</span>
-					</a>
+					<h3>{recipe.name}</h3>
+					<p class="sum">
+						{#each recipe.sets as set, i (set.id)}
+							{#if i > 0}<span class="plus">+</span>{/if}
+							<a href="#{set.id}" data-group={set.group}>
+								<strong>{set.factors.length}</strong>
+								{set.group === 'universal' ? 'universals' : `universal ${set.group}`}
+							</a>
+						{/each}
+					</p>
+					<p class="rest">{recipe.rest}</p>
 				</li>
 			{/each}
 		</ul>
-		<p class="caption">Seven universals, in all 89 cittas. From the sampayoga sheet.</p>
-	</section>
-
-	<section>
-		<h2>These compositions do not blend</h2>
-		<div class="cards three">
-			<a class="info-card" href="{resolve('/sheets/[slug]', { slug: 'sampayoga' })}#2-ahetuka-citta-rootless">
-				<p class="eyebrow">Bare seeing</p>
-				<p>The ten sense consciousnesses have the seven factors and nothing else. Recognition and reaction come later in the process.</p>
-			</a>
-			<a class="info-card" href="{resolve('/sheets/[slug]', { slug: 'sampayoga' })}#3-akusala-the-fourteen-unwholesome">
-				<p class="eyebrow">Unwholesome</p>
-				<p>All twelve of these cittas include delusion, shamelessness, moral fearlessness, and restlessness. Greed and hatred never share one.</p>
-			</a>
-			<a class="info-card" href="{resolve('/sheets/[slug]', { slug: 'sampayoga' })}#4-sobhana-the-twenty-five-beautiful">
-				<p class="eyebrow">Beautiful</p>
-				<p>All fifty-nine include nineteen factors, mindfulness among them. There is no wholesome moment without it.</p>
-			</a>
-		</div>
 		<p class="caption">
-			Unwholesome and beautiful factors do not overlap because their cittas do not. That is a class split.
-			It is true of every pair across that line, not a special rivalry between two factors.
+			The six occasionals, such as energy and rapture, can join either kind. Unwholesome and beautiful factors
+			never share a moment.
 		</p>
-		<p><a href={resolve('/combinations')}>Pick a citta and see which factors it always has, may have, or never has</a></p>
 	</section>
 
-	<section class="panel">
-		<h2>Where a reaction gets its character</h2>
-		<p>
-			In a full sense-door process, determining is the last inert moment. It settles the kammic character
-			of the javanas that follow. The mind door has no separate determining moment: adverting does that
-			work in the same citta that turns the mind.
+	{#each [universals, unwholesome, beautiful] as set (set.id)}
+		<section class="set" id={set.id} data-group={set.group} aria-labelledby="{set.id}-title">
+			<h2 id="{set.id}-title">{set.title}</h2>
+			<p class="intro">{set.note}</p>
+			<FactorTiles {set} />
+		</section>
+	{/each}
+
+	<section class="rest-of">
+		<h2>The other {52 - always} only appear sometimes</h2>
+		<p class="intro">
+			Six occasionals, ten more unwholesome factors such as greed, envy, and doubt, and six more beautiful ones
+			such as compassion and wisdom.
 		</p>
-		<p><a href="{resolve('/sheets/[slug]', { slug: 'vithi' })}#8-votthapana-determining">Read determining in the vīthi sheet</a></p>
+		<p><a class="button button-quiet" href={resolve('/cetasikas')}>See when each one appears</a></p>
 	</section>
 
 	<section>
-		<h2>The sheets</h2>
-		<div class="cards two">
-			{#each sheets as sheet (sheet.href)}
-				<a class="info-card" href={sheet.href}>
-					<p class="eyebrow">{sheet.question}</p>
-					<h3 lang="pi">{sheet.title}</h3>
-					<p>{sheet.text}</p>
-				</a>
-			{/each}
+		<h2>Then go further</h2>
+		<div class="cards three">
+			<a class="info-card" href={resolve('/find')}>
+				<h3>Name a moment</h3>
+				<p>Answer a few plain questions about something you felt and find which citta it was.</p>
+			</a>
+			<a class="info-card" href={resolve('/combinations')}>
+				<h3>Explore combinations</h3>
+				<p>Pick any of the 89 cittas and see which factors it must, may, and cannot have.</p>
+			</a>
+			<a class="info-card" href={resolve('/pronounce')}>
+				<h3>Say the names</h3>
+				<p>Syllables and stress for every Pāli name, with a rough voice to follow.</p>
+			</a>
 		</div>
 	</section>
 
 	<section>
-		<h2>Mix-ups that catch almost everyone</h2>
-		<div class="cards two">
+		<h2>Easy to mix up</h2>
+		<div class="cards three">
 			{#each featured as confusion (confusion.id)}
 				<a class="info-card" href={resolve('/confused/[id]', { id: confusion.id })}>
 					<h3>{confusion.title}</h3>
@@ -143,15 +118,80 @@
 				</a>
 			{/each}
 		</div>
-		<p><a href={resolve('/confused')}>All {confusions.length} mix-ups</a></p>
-	</section>
-
-	<section class="panel">
-		<h2>Say the names</h2>
-		<p>
-			The romanization is regular. <span lang="pi">ph</span> is not f, <span lang="pi">th</span> is not the
-			th in “think,” and <span lang="pi">c</span> is ch. A doubled letter is held.
-		</p>
-		<p><a class="button button-quiet" href={resolve('/pronounce')}>Open the pronunciation guide</a></p>
+		<p class="after"><a href={resolve('/confused')}>All {confusions.length} mix-ups</a></p>
 	</section>
 </div>
+
+<style>
+	.hero h1 {
+		max-width: 16ch;
+	}
+	.hero-actions {
+		margin-top: 1.3rem;
+	}
+	.intro {
+		max-width: var(--measure);
+		color: var(--muted);
+	}
+	.recipes {
+		list-style: none;
+		margin: 1rem 0;
+		padding: 0;
+		border-top: 1px solid var(--line);
+	}
+	.recipes li {
+		display: grid;
+		grid-template-columns: 15rem minmax(0, 1.2fr) minmax(0, 1fr);
+		gap: 0.3rem 1.2rem;
+		align-items: center;
+		padding: 0.8rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.recipes h3,
+	.recipes p {
+		margin: 0;
+	}
+	.sum {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.sum a {
+		padding: 0.3rem 0.75rem;
+		border-radius: 0.65rem;
+		text-decoration: none;
+		background: var(--universal-soft);
+		color: var(--universal);
+	}
+	.sum a:hover {
+		text-decoration: underline;
+	}
+	.sum a[data-group='unwholesome'] {
+		background: var(--unwholesome-soft);
+		color: var(--unwholesome);
+	}
+	.sum a[data-group='beautiful'] {
+		background: var(--beautiful-soft);
+		color: var(--beautiful);
+	}
+	.sum strong {
+		font-family: var(--serif);
+		font-size: 1.3rem;
+	}
+	.plus,
+	.rest {
+		color: var(--muted);
+	}
+	.info-card p {
+		margin: 0;
+	}
+	.after {
+		margin-top: 1rem;
+	}
+	@media (max-width: 860px) {
+		.recipes li {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

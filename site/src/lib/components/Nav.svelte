@@ -12,12 +12,12 @@
 	});
 
 	const links = [
-		{ href: resolve('/cetasikas'), label: 'Factors' },
-		{ href: resolve('/find'), label: 'Find a citta' },
+		{ href: resolve('/cetasikas'), label: 'The 52 factors' },
+		{ href: resolve('/find'), label: 'Name a moment' },
 		{ href: resolve('/combinations'), label: 'Combinations' },
 		{ href: resolve('/confused'), label: 'Mix-ups' },
 		{ href: resolve('/pronounce'), label: 'Pronounce' },
-		{ href: resolve('/sheets'), label: 'The sheets' }
+		{ href: resolve('/sheets'), label: 'Sources' }
 	];
 
 	function current(href: string): boolean {

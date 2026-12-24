@@ -52,10 +52,6 @@
 	box-sizing: border-box;
 }
 
-html {
-	scroll-behavior: smooth;
-}
-
 body {
 	margin: 0;
 	background:
@@ -78,8 +74,6 @@ body {
 h1,
 h2,
 h3,
-.pali,
-.factor-name,
 .wordmark-title {
 	font-family: var(--serif);
 	font-weight: 600;
@@ -290,7 +284,6 @@ button[aria-pressed='true'] {
 .panel,
 .moment,
 .info-card,
-.factor-card,
 .pronounce,
 .drill,
 .sheet-quote,
@@ -324,7 +317,6 @@ button[aria-pressed='true'] {
 }
 
 .info-card,
-.factor-card,
 .mixup-list a {
 	display: flex;
 	flex-direction: column;
@@ -335,38 +327,8 @@ button[aria-pressed='true'] {
 }
 
 .info-card:hover,
-.factor-card:hover,
 .mixup-list a:hover {
 	border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-}
-
-.assembly {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.55rem;
-	padding: 0;
-	margin: 1rem 0;
-	list-style: none;
-}
-
-.assembly a {
-	display: flex;
-	flex-direction: column;
-	min-width: 8.5rem;
-	padding: 0.7rem 0.8rem;
-	border-radius: 0.9rem;
-	background: var(--universal-soft);
-	text-decoration: none;
-	color: var(--universal);
-}
-
-.assembly a span:first-child {
-	font-family: var(--serif);
-	font-size: 1.15rem;
-}
-
-.assembly a span:last-child {
-	font-size: 0.88rem;
 }
 
 .toolbar {
@@ -392,7 +354,6 @@ button[aria-pressed='true'] {
 	gap: 0.45rem;
 }
 
-.factor-grid,
 .mixup-list,
 .tell-list,
 .pronounce-list {
@@ -401,21 +362,6 @@ button[aria-pressed='true'] {
 	margin: 0;
 }
 
-.factor-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
-	gap: 0.8rem;
-}
-
-.factor-name {
-	font-size: 1.45rem;
-}
-
-.factor-gloss {
-	font-weight: 600;
-}
-
-.hint-line,
 .ipa,
 .trap,
 .speech-note,
@@ -843,10 +789,6 @@ th {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-behavior: auto;
-	}
-
 	*,
 	::before,
 	::after {
@@ -872,7 +814,6 @@ th {
 
 	.panel,
 	.info-card,
-	.factor-card,
 	.moment,
 	.sheet-quote {
 		break-inside: avoid;

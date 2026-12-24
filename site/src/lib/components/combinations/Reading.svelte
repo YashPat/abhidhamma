@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { tick } from 'svelte';
 	import { getCetasika } from '#lib/cetasikas';
-	import { groupMeta } from '#lib/labels';
+	import { factorSets, presence, setOf } from '#lib/sets';
 	import {
 		factorsIn,
 		feelingLabel,
@@ -50,6 +50,12 @@
 
 	const place = $derived(citta ? groupOf(citta) : null);
 	const fixedList = $derived(citta ? factorsIn(citta, 'F') : []);
+	/** The fixed factors by set, so the total reads as a sum. */
+	const fixedSets = $derived(
+		factorSets
+			.map((set) => ({ set, present: set.factors.filter((f) => fixedList.includes(f.id)) }))
+			.filter((row) => row.present.length > 0)
+	);
 	const optionalList = $derived(citta ? factorsIn(citta, 'O') : []);
 	const most = $derived(citta ? maxTogether(citta) : 0);
 	const momentCount = $derived(fixedList.length + optionalList.filter((id) => on.has(id)).length);
@@ -107,7 +113,7 @@
 <section class="reading" aria-labelledby="reading-title">
 	{#if factor && reach}
 		<div class="inspect">
-			<p class="kicker">Factor · {groupMeta[factor.group].label}</p>
+			<p class="kicker">Factor · {presence(setOf(factor.id))}</p>
 			<h2 id="reading-title" tabindex="-1" bind:this={title}><span lang="pi">{factor.pali}</span></h2>
 			<p class="gloss">{factor.gloss}</p>
 			{#if citta && factorState}
@@ -159,6 +165,17 @@
 
 		<div class="numbers">
 			<p class="big"><strong>{fixedList.length}</strong> fixed <span aria-hidden="true">·</span> <strong>{optionalList.length}</strong> may arise</p>
+			<ul class="made-of" aria-label="The fixed factors, by set">
+				{#each fixedSets as { set, present } (set.id)}
+					<li data-group={set.group}>
+						{#if present.length === set.factors.length && present.length > 3}
+							<strong>{present.length}</strong> {set.short.replace(/^\d+ /, '')}
+						{:else}
+							<strong>{present.length}</strong> {present.map((f) => f.gloss.toLowerCase()).join(', ')}
+						{/if}
+					</li>
+				{/each}
+			</ul>
 			<p class="total">
 				The sheet's total: {citta.sheetTotal}.
 				{#if most < citta.sheetTotal}
@@ -286,6 +303,26 @@
 	.big strong {
 		font-size: 2.1rem;
 		font-family: var(--serif);
+	}
+	.made-of {
+		list-style: none;
+		margin: 0.5rem 0 0.6rem;
+		padding: 0;
+		display: grid;
+		gap: 0.2rem;
+		font-size: 0.95rem;
+	}
+	.made-of li {
+		color: var(--universal);
+	}
+	.made-of li[data-group='occasional'] {
+		color: var(--occasional);
+	}
+	.made-of li[data-group='unwholesome'] {
+		color: var(--unwholesome);
+	}
+	.made-of li[data-group='beautiful'] {
+		color: var(--beautiful);
 	}
 	.tags {
 		display: grid;
